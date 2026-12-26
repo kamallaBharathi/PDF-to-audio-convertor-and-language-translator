@@ -1,1 +1,1 @@
-"""Core document processing, NLP, translation, and TTS modules."""
+"""Utility helpers for Online PDF Audio Translator."""
