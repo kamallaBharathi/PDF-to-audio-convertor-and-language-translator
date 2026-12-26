@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Results - Online PDF Audio Translator</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="{{ url_for('index') }}" class="brand">
+        <img src="{{ url_for('static', filename='images/logo.png') }}" alt="Logo" />
+        <span>PDF Audio Translator</span>
+      </a>
+      <nav class="nav">
+        <a href="{{ url_for('index') }}">Home</a>
+        <a href="{{ url_for('upload') }}">Upload</a>
+        <a href="{{ url_for('language') }}">Languages</a>
+        <a href="{{ url_for('features') }}">Features</a>
+        <a href="{{ url_for('player') }}">Player</a>
+        <a href="{{ url_for('result') }}" class="active">Result</a>
+      </nav>
+      <a href="{{ url_for('player') }}" class="btn btn-primary">Listen to Audio</a>
+    </div>
+  </header>
+
+  <main class="container" style="padding-top:36px; display:grid; gap:24px;">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-list">
+          {% for category, msg in messages %}
+            <div class="flash {{ category }}">{{ msg }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <div class="no-print" style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:16px;">
+      <div>
+        <h1 style="margin:0 0 6px;">Translation Results</h1>
+        <p style="margin:0; color:#475569; font-size:14px;">
+          {{ state.filename }} ·
+          {{ languages[state.source_lang].name if state.source_lang in languages else state.source_lang }}
+          →
+          {{ languages[state.target_lang].name if state.target_lang in languages else state.target_lang }}
+          ({{ languages[state.target_lang].native if state.target_lang in languages else '' }})
+          · {{ analytics.word_count }} words
+        </p>
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+        <form method="POST" action="{{ url_for('language') }}" style="display:flex; gap:8px; align-items:center;">
+          <input type="hidden" name="source_lang" value="{{ state.source_lang }}" />
+          <select name="target_lang" style="width:auto; padding:8px 10px; font-size:13px;">
+            {% for code, info in languages.items() %}
+              <option value="{{ code }}" {% if state.target_lang == code %}selected{% endif %}>
+                {{ info.name }} ({{ info.native }})
+              </option>
+            {% endfor %}
+          </select>
+          <button type="submit" class="btn btn-teal" style="padding:8px 14px;" onclick="this.textContent='Translating...';">Translate</button>
+        </form>
+        <button type="button" onclick="window.print()" class="btn btn-secondary">Save / Print PDF</button>
+        <a href="{{ url_for('download_output', kind='extracted', filename='extracted_content.txt') }}" class="btn btn-secondary">Original TXT</a>
+        {% if state.translated_file %}
+          <a href="{{ url_for('download_output', kind='translated', filename=state.translated_file) }}" class="btn btn-secondary">Translated TXT</a>
+        {% endif %}
+        {% if state.summary_file %}
+          <a href="{{ url_for('download_output', kind='summary', filename=state.summary_file) }}" class="btn btn-secondary">Summary TXT</a>
+        {% endif %}
+        {% if state.translated_audio %}
+          <a href="{{ url_for('download_output', kind='audio', filename=state.translated_audio) }}" class="btn btn-primary">Download MP3</a>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <section class="card card-indigo">
+        <h2 style="margin:0 0 12px; font-size:16px; color:#4f46e5;">
+          Original Extracted Text ({{ languages[state.source_lang].name if state.source_lang in languages else state.source_lang }})
+        </h2>
+        <div class="pre-text">{{ state.cleaned_text }}</div>
+      </section>
+      <section class="card card-teal">
+        <h2 style="margin:0 0 12px; font-size:16px; color:#0d9488;">
+          Translated Text ({{ languages[state.target_lang].name if state.target_lang in languages else state.target_lang }} · {{ languages[state.target_lang].native if state.target_lang in languages else '' }})
+        </h2>
+        {% if state.translation_warning %}
+          <div class="flash {{ 'warning' if state.translation_ok else 'error' }} no-print" style="margin-bottom:12px;">
+            {{ state.translation_warning }}
+          </div>
+        {% endif %}
+        {% if state.translated_text %}
+          <div class="pre-text">{{ state.translated_text }}</div>
+        {% else %}
+          <div style="padding:20px; border:1px dashed #fda4af; border-radius:12px; background:#fff1f2;">
+            <p style="margin:0 0 12px; color:#9f1239; font-weight:600;">
+              Translation to {{ languages[state.target_lang].name if state.target_lang in languages else state.target_lang }} did not complete yet.
+            </p>
+            <form method="POST" action="{{ url_for('language') }}">
+              <input type="hidden" name="source_lang" value="auto" />
+              <input type="hidden" name="target_lang" value="{{ state.target_lang }}" />
+              <button type="submit" class="btn btn-teal">Retry Translation</button>
+            </form>
+          </div>
+        {% endif %}
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">Online PDF Audio Translator · Python Flask Edition · {{ current_year }}</div>
+  </footer>
+</body>
+</html>

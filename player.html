@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Audio Player - Online PDF Audio Translator</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="{{ url_for('index') }}" class="brand">
+        <img src="{{ url_for('static', filename='images/logo.png') }}" alt="Logo" />
+        <span>PDF Audio Translator</span>
+      </a>
+      <nav class="nav">
+        <a href="{{ url_for('index') }}">Home</a>
+        <a href="{{ url_for('upload') }}">Upload</a>
+        <a href="{{ url_for('language') }}">Languages</a>
+        <a href="{{ url_for('features') }}">Features</a>
+        <a href="{{ url_for('player') }}" class="active">Player</a>
+        <a href="{{ url_for('result') }}">Result</a>
+      </nav>
+      <a href="{{ url_for('result') }}" class="btn btn-secondary">View Results</a>
+    </div>
+  </header>
+
+  <main class="container" style="padding-top:36px; display:grid; gap:24px;">
+    <div>
+      <h1 style="margin:0 0 6px;">Audio Player</h1>
+      <p style="margin:0; color:#475569; font-size:14px;">
+        Generate fast parallel MP3 narration for both original and translated text, or click Play Live Speech to listen immediately.
+      </p>
+    </div>
+
+    <div class="grid-2">
+      <section class="card card-indigo" style="display:grid; gap:14px;">
+        <h2 style="margin:0; font-size:18px; color:#4f46e5;">
+          Original Audio ({{ languages[state.source_lang].name if state.source_lang in languages else state.source_lang }})
+        </h2>
+        <p style="margin:0; color:#475569; font-size:14px;">Estimated duration: {{ orig_duration.formatted }}</p>
+        <audio id="audio-original" controls preload="metadata" style="width:100%; {% if not state.original_audio %}display:none;{% endif %}"
+          {% if state.original_audio %}src="{{ url_for('serve_audio', track='original', filename=state.original_audio) }}"{% endif %}>
+        </audio>
+        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary" data-generate-audio="original">Generate Original MP3</button>
+          <button type="button" class="btn btn-teal" data-speak-live="original">Play Live Speech</button>
+          <button type="button" class="btn btn-secondary" data-stop-live="original">Stop</button>
+          <select data-speed-target="audio-original" data-live-speed="original" style="width:auto;">
+            <option value="0.75">0.75x</option>
+            <option value="1" selected>1.0x</option>
+            <option value="1.25">1.25x</option>
+            <option value="1.5">1.5x</option>
+          </select>
+        </div>
+        <a id="download-original" class="btn btn-secondary" style="width:fit-content; {% if not state.original_audio %}display:none;{% endif %}"
+          {% if state.original_audio %}href="{{ url_for('serve_audio', track='original', filename=state.original_audio) }}" download="{{ state.original_audio }}"{% endif %}>
+          Download Original Audio
+        </a>
+        <div id="status-original" style="font-size:13px; color:#475569;"></div>
+      </section>
+
+      <section class="card card-teal" style="display:grid; gap:14px;">
+        <h2 style="margin:0; font-size:18px; color:#0d9488;">
+          Translated Audio ({{ languages[state.target_lang].name if state.target_lang in languages else state.target_lang }} · {{ languages[state.target_lang].native if state.target_lang in languages else '' }})
+        </h2>
+        <p style="margin:0; color:#475569; font-size:14px;">Estimated duration: {{ trans_duration.formatted }}</p>
+        <audio id="audio-translated" controls preload="metadata" style="width:100%; {% if not state.translated_audio %}display:none;{% endif %}"
+          {% if state.translated_audio %}src="{{ url_for('serve_audio', track='translated', filename=state.translated_audio) }}"{% endif %}>
+        </audio>
+        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary" data-generate-audio="translated">Generate Translated MP3</button>
+          <button type="button" class="btn btn-teal" data-speak-live="translated">Play Live Speech</button>
+          <button type="button" class="btn btn-secondary" data-stop-live="translated">Stop</button>
+          <select data-speed-target="audio-translated" data-live-speed="translated" style="width:auto;">
+            <option value="0.75">0.75x</option>
+            <option value="1" selected>1.0x</option>
+            <option value="1.25">1.25x</option>
+            <option value="1.5">1.5x</option>
+          </select>
+        </div>
+        <a id="download-translated" class="btn btn-secondary" style="width:fit-content; {% if not state.translated_audio %}display:none;{% endif %}"
+          {% if state.translated_audio %}href="{{ url_for('download_output', kind='audio', filename=state.translated_audio) }}" download="{{ state.translated_audio }}"{% endif %}>
+          Download Translated Audio
+        </a>
+        <div id="status-translated" style="font-size:13px; color:#475569;"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">Online PDF Audio Translator · Python Flask Edition · {{ current_year }}</div>
+  </footer>
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

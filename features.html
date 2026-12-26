@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Features & Analytics - Online PDF Audio Translator</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="{{ url_for('index') }}" class="brand">
+        <img src="{{ url_for('static', filename='images/logo.png') }}" alt="Logo" />
+        <span>PDF Audio Translator</span>
+      </a>
+      <nav class="nav">
+        <a href="{{ url_for('index') }}">Home</a>
+        <a href="{{ url_for('upload') }}">Upload</a>
+        <a href="{{ url_for('language') }}">Languages</a>
+        <a href="{{ url_for('features') }}" class="active">Features</a>
+        <a href="{{ url_for('player') }}">Player</a>
+        <a href="{{ url_for('result') }}">Result</a>
+      </nav>
+      <a href="{{ url_for('player') }}" class="btn btn-primary">Open Player</a>
+    </div>
+  </header>
+
+  <main class="container" style="padding-top:36px; display:grid; gap:24px;">
+    <section class="card card-violet" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; padding:16px 22px;">
+      <div>
+        <strong style="color:#4f46e5;">Active Features Language: {{ feature_lang_label }}</strong>
+        <p style="margin:2px 0 0; font-size:13px; color:#475569;">
+          {% if using_translated %}
+            Summary, Top Keywords, Flashcards, Interactive Quiz, and PDF Chat are all running in your translated target language.
+          {% else %}
+            Showing features in the original language. Translate the document on the Languages tab to switch all features to your target language.
+          {% endif %}
+        </p>
+      </div>
+      <a href="{{ url_for('language') }}" class="btn btn-teal">Change Target Language</a>
+    </section>
+
+    <section class="grid-3">
+      <div class="card card-indigo">
+        <div class="metric-value">{{ analytics.word_count }}</div>
+        <div class="metric-label">Total Words</div>
+      </div>
+      <div class="card card-teal">
+        <div class="metric-value">{{ analytics.reading_minutes }} min</div>
+        <div class="metric-label">Estimated Reading Time</div>
+      </div>
+      <div class="card card-coral">
+        <div class="metric-value">{{ audio_est.formatted }}</div>
+        <div class="metric-label">Estimated Audio Duration</div>
+      </div>
+    </section>
+
+    <section class="card card-violet">
+      <h2 style="margin:0 0 10px; color:#7c3aed;">Summary & Key Points</h2>
+      <p style="margin:0 0 12px;">{{ state.summary }}</p>
+      <ul style="margin:0; padding-left:20px; color:#334155;">
+        {% for point in state.bullet_points %}
+          <li style="margin-bottom:6px;">{{ point }}</li>
+        {% endfor %}
+      </ul>
+    </section>
+
+    <section class="card card-sky">
+      <h2 style="margin:0 0 14px; color:#0284c7;">Top Keywords</h2>
+      {% for kw in analytics.top_keywords %}
+        <div class="bar-row">
+          <span>{{ kw.word }}</span>
+          <div class="bar-track"><div class="bar-fill" style="width: {{ kw.pct }}%;"></div></div>
+          <span style="text-align:right; font-variant-numeric:tabular-nums;">{{ kw.count }}</span>
+        </div>
+      {% else %}
+        <p style="color:#475569; margin:0;">No keywords identified yet.</p>
+      {% endfor %}
+    </section>
+
+    <section class="card card-teal">
+      <h2 style="margin:0 0 14px; color:#0d9488;">Study Mode Flashcards</h2>
+      <div class="grid-2">
+        {% for card in study_kit.flashcards %}
+          <div style="padding:16px; border:1px solid #c7d2fe; border-radius:12px; background:linear-gradient(135deg,#fff,#f5f7ff);">
+            <strong style="display:block; margin-bottom:6px; color:#4f46e5;">{{ card.term }}</strong>
+            <p style="margin:0 0 8px; font-size:14px; color:#475569;">{{ card.prompt }}</p>
+            <details>
+              <summary style="cursor:pointer; font-size:13px; font-weight:700; color:#0d9488;">{{ card.reveal_label or 'Reveal Answer' }}</summary>
+              <p style="margin:8px 0 0; font-size:14px;">{{ card.answer }}</p>
+            </details>
+          </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="card card-coral">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+        <h2 style="margin:0; color:#e11d48;">Interactive Quiz</h2>
+        <span id="quiz-score" style="font-size:13px; font-weight:700; color:#4f46e5;"></span>
+      </div>
+      {% if quiz_items %}
+        <div id="quiz-container" style="display:grid; gap:18px;">
+          {% for q in quiz_items %}
+            <div class="quiz-question" data-qid="{{ q.id }}" data-correct="{{ q.correct_index }}">
+              <p style="margin:0 0 10px; font-weight:700; color:#1e293b;">
+                {{ q.id }}. {{ q.question }}
+              </p>
+              <div class="grid-2" style="gap:10px;">
+                {% for opt in q.options %}
+                  <button
+                    type="button"
+                    class="quiz-option"
+                    data-option-index="{{ loop.index0 }}"
+                  >
+                    {{ opt }}
+                  </button>
+                {% endfor %}
+              </div>
+              <p class="quiz-feedback" style="display:none; margin:8px 0 0; font-size:13px; color:#475569;">
+                {{ q.source_label or 'Source' }}: {{ q.explanation }}
+              </p>
+            </div>
+          {% endfor %}
+        </div>
+        <div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap;">
+          <button type="button" id="quiz-check-btn" class="btn btn-primary">Check Score</button>
+          <button type="button" id="quiz-reset-btn" class="btn btn-secondary">Reset Quiz</button>
+        </div>
+      {% else %}
+        <p style="margin:0; color:#475569;">Upload a longer document to generate quiz questions.</p>
+      {% endif %}
+    </section>
+
+    <section class="card card-indigo">
+      <h2 style="margin:0 0 12px; color:#4f46e5;">PDF Chat (Offline Retrieval)</h2>
+      <div id="chat-log" style="display:grid; gap:10px; margin-bottom:14px;"></div>
+      <form id="pdf-chat-form" style="display:flex; gap:10px;">
+        <input id="chat-question" class="input" type="text" placeholder="Ask a question about your document..." />
+        <button type="submit" class="btn btn-primary">Ask</button>
+      </form>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">Online PDF Audio Translator · Python Flask Edition · {{ current_year }}</div>
+  </footer>
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

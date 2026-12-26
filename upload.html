@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Upload Document - Online PDF Audio Translator</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="{{ url_for('index') }}" class="brand">
+        <img src="{{ url_for('static', filename='images/logo.png') }}" alt="Logo" />
+        <span>PDF Audio Translator</span>
+      </a>
+      <nav class="nav">
+        <a href="{{ url_for('index') }}">Home</a>
+        <a href="{{ url_for('upload') }}" class="active">Upload</a>
+        <a href="{{ url_for('language') }}">Languages</a>
+        <a href="{{ url_for('features') }}">Features</a>
+        <a href="{{ url_for('player') }}">Player</a>
+        <a href="{{ url_for('result') }}">Result</a>
+      </nav>
+      <a href="{{ url_for('language') }}" class="btn btn-secondary">Next: Languages</a>
+    </div>
+  </header>
+
+  <main class="container" style="padding-top:36px;">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-list">
+          {% for category, msg in messages %}
+            <div class="flash {{ category }}">{{ msg }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <h1 style="margin:0 0 8px;">Upload a PDF, image, or text</h1>
+    <p style="margin:0 0 24px; color:#475569;">
+      Supported formats: Digital & scanned PDFs, TXT, PNG, JPG (no file size limit). You can also paste text directly below.
+    </p>
+
+    <form method="POST" enctype="multipart/form-data" class="card card-indigo" style="display:grid; gap:20px;">
+      <div class="dropzone">
+        <label for="document" style="font-weight:600; display:block; margin-bottom:10px;">
+          Choose a document file
+        </label>
+        <input id="document" type="file" name="document" accept=".pdf,.txt,.png,.jpg,.jpeg" />
+      </div>
+
+      <div>
+        <label for="pasted_text" style="font-weight:600; display:block; margin-bottom:8px;">
+          Or paste text directly
+        </label>
+        <textarea id="pasted_text" name="pasted_text" rows="7" placeholder="Paste article, textbook excerpt, or study notes here..."></textarea>
+      </div>
+
+      <div style="display:flex; gap:12px; justify-content:flex-end;">
+        <button type="submit" class="btn btn-primary">Extract & Continue</button>
+      </div>
+    </form>
+
+    {% if state.cleaned_text %}
+      <section class="card" style="margin-top:24px;">
+        <h2 style="margin:0 0 8px; font-size:17px;">Currently loaded: {{ state.filename }}</h2>
+        <p style="margin:0; color:#475569; font-size:14px;">
+          Pages: {{ state.page_count }} · Method: {{ state.method }} · Detected language: {{ state.source_lang }}
+        </p>
+      </section>
+    {% endif %}
+  </main>
+
+  <footer class="footer">
+    <div class="container">Online PDF Audio Translator · Python Flask Edition · {{ current_year }}</div>
+  </footer>
+</body>
+</html>
