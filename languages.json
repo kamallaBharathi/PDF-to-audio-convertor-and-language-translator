@@ -1,0 +1,84 @@
+{
+  "languages": [
+    {
+      "code": "en",
+      "name": "English",
+      "native_name": "English",
+      "gtts_code": "en",
+      "script": "Latin",
+      "sample_greeting": "Welcome to the Online PDF Audio Translator."
+    },
+    {
+      "code": "te",
+      "name": "Telugu",
+      "native_name": "తెలుగు",
+      "gtts_code": "te",
+      "script": "Telugu",
+      "sample_greeting": "ఆన్‌లైన్ PDF ఆడియో అనువాదకునికి స్వాగతం."
+    },
+    {
+      "code": "hi",
+      "name": "Hindi",
+      "native_name": "हिन्दी",
+      "gtts_code": "hi",
+      "script": "Devanagari",
+      "sample_greeting": "ऑनलाइन PDF ऑडियो अनुवादक में आपका स्वागत है।"
+    },
+    {
+      "code": "ta",
+      "name": "Tamil",
+      "native_name": "தமிழ்",
+      "gtts_code": "ta",
+      "script": "Tamil",
+      "sample_greeting": "ஆன்லைన్ PDF ஆடியோ மொழிபெயர்ப்பாளருக்கு வரவேற்கிறோம்."
+    },
+    {
+      "code": "kn",
+      "name": "Kannada",
+      "native_name": "ಕನ್ನಡ",
+      "gtts_code": "kn",
+      "script": "Kannada",
+      "sample_greeting": "ಆನ್‌ಲೈನ್ PDF ಆಡಿಯೋ ಅನುವಾದಕಕ್ಕೆ ಸ್ವಾಗತ."
+    },
+    {
+      "code": "ml",
+      "name": "Malayalam",
+      "native_name": "മലയാളം",
+      "gtts_code": "ml",
+      "script": "Malayalam",
+      "sample_greeting": "ഓൺലൈൻ PDF ഓഡിയോ വിവർത്തകനിലേക്ക് സ്വാഗതം."
+    },
+    {
+      "code": "bn",
+      "name": "Bengali",
+      "native_name": "বাংলা",
+      "gtts_code": "bn",
+      "script": "Bengali",
+      "sample_greeting": "অনলাইন PDF অডিও অনুবাদকে স্বাগতম।"
+    },
+    {
+      "code": "mr",
+      "name": "Marathi",
+      "native_name": "मराठी",
+      "gtts_code": "mr",
+      "script": "Devanagari",
+      "sample_greeting": "ऑनलाइन PDF ऑडिओ अनुवादकात आपले स्वागत आहे."
+    },
+    {
+      "code": "gu",
+      "name": "Gujarati",
+      "native_name": "ગુજરાતી",
+      "gtts_code": "gu",
+      "script": "Gujarati",
+      "sample_greeting": "ઓનલાઇન PDF ઑડિયો અનુવાદકમાં આપનું સ્વાગત છે."
+    },
+    {
+      "code": "es",
+      "name": "Spanish",
+      "native_name": "Español",
+      "gtts_code": "es",
+      "script": "Latin",
+      "sample_greeting": "Bienvenido al Traductor de Audio PDF en Línea."
+    }
+  ]
+}
